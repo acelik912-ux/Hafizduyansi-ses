@@ -23,6 +23,14 @@ def ana():
     hiz = float(os.environ.get('HIZ', '0.85'))
     n = 0
     print('::notice::model dizini: ' + ', '.join(sorted(os.listdir(D))) + ' | tts.sr=' + str(tts.sample_rate))
+    try:
+        print('::notice::surum=' + str(getattr(sherpa_onnx, '__version__', '?')) + ' espeak=' + ', '.join(sorted(os.listdir(os.path.join(D, 'espeak-ng-data')))[:25]))
+    except Exception as e:
+        print('::notice::espeak listesi alinamadi ' + repr(e))
+    for t in ['Elif', 'merhaba', 'Merhaba dünya.', 'be', 'a b c']:
+        for h in (1.0, 0.85):
+            g = tts.generate(t, sid=0, speed=h)
+            print(f'::notice::deneme {t!r} hiz={h} ornek={len(g.samples)}')
     for satir in open('araclar/elifba_tts.tsv', encoding='utf-8'):
         id_, metin = satir.rstrip('\n').split('\t')
         hedef = f'ses/elifba/{id_}.mp3'
