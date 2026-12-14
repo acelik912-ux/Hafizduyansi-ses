@@ -13,6 +13,7 @@ jobs:
           python-version: '3.11'
       - name: Model ve sherpa-onnx
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install sherpa-onnx numpy
           curl -sL "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-tr_TR-fahrettin-medium-int8.tar.bz2" | tar xj -C /tmp
           ls /tmp/vits-piper-tr_TR-fahrettin-medium-int8
