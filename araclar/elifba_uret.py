@@ -25,13 +25,14 @@ for satir in open('araclar/elifba_tts.tsv', encoding='utf-8'):
     if os.path.exists(hedef):
         continue
     a = tts.generate(metin + '.', sid=0, speed=hiz)
+    sr = int(getattr(a, 'sample_rate', 0) or tts.sample_rate or 22050)
     x = np.array(a.samples, dtype=np.float32)
     # başa/sona kısa sessizlik
-    x = np.concatenate([np.zeros(int(0.08 * a.sample_rate), np.float32), x, np.zeros(int(0.15 * a.sample_rate), np.float32)])
+    x = np.concatenate([np.zeros(int(0.08 * sr), np.float32), x, np.zeros(int(0.15 * sr), np.float32)])
     pcm = (np.clip(x, -1, 1) * 32767).astype(np.int16)
     wav = f'/tmp/{id_}.wav'
     with wave.open(wav, 'wb') as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(a.sample_rate); w.writeframes(pcm.tobytes())
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(pcm.tobytes())
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-ac', '1', '-b:a', '48k', hedef], check=True)
     os.remove(wav)
     n += 1
