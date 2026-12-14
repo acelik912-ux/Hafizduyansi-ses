@@ -22,7 +22,7 @@ jobs:
       - name: Arapça sesler (harf, hece, hareke)
         run: |
           curl -sL "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ar_JO-kareem-medium.tar.bz2" | tar xj -C /tmp
-          TSV=araclar/elifba_tts_ar.tsv ZORLA=1 HIZ=0.8 python araclar/elifba_uret.py /tmp/vits-piper-ar_JO-kareem-medium
+          TSV=araclar/elifba_tts_ar.tsv ZORLA=1 HIZ=0.5 python araclar/elifba_uret.py /tmp/vits-piper-ar_JO-kareem-medium
       - name: Depoya yükle
         run: |
           git config user.name "github-actions"
