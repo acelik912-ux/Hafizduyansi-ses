@@ -31,12 +31,12 @@ def ana():
         for h in (1.0, 0.85):
             g = tts.generate(t, sid=0, speed=h)
             print(f'::notice::deneme {t!r} hiz={h} ornek={len(g.samples)}')
-    for satir in open('araclar/elifba_tts.tsv', encoding='utf-8'):
+    for satir in open(os.environ.get('TSV','araclar/elifba_tts.tsv'), encoding='utf-8'):
         id_, metin = satir.rstrip('\n').split('\t')
         hedef = f'ses/elifba/{id_}.mp3'
-        if os.path.exists(hedef):
+        if os.path.exists(hedef) and not os.environ.get('ZORLA'):
             continue
-        a = tts.generate(metin + '.', sid=0, speed=hiz)
+        a = tts.generate(metin + ('' if os.environ.get('TSV') else '.'), sid=0, speed=hiz)
         sr = int(getattr(a, 'sample_rate', 0) or tts.sample_rate or 22050)
         x = np.array(a.samples, dtype=np.float32)
         if n == 0:
