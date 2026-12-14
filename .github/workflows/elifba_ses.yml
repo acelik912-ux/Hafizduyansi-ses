@@ -1,0 +1,27 @@
+name: Elif-Ba sesleri (Türkçe erkek sesi)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Model ve sherpa-onnx
+        run: |
+          pip install sherpa-onnx numpy
+          curl -sL "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-tr_TR-fahrettin-medium-int8.tar.bz2" | tar xj -C /tmp
+          ls /tmp/vits-piper-tr_TR-fahrettin-medium-int8
+      - name: Sesleri üret
+        run: python araclar/elifba_uret.py /tmp/vits-piper-tr_TR-fahrettin-medium-int8
+      - name: Depoya yükle
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add ses/elifba
+          git diff --cached --quiet || git commit -m "Elif-Ba sesleri (Türkçe erkek sesi, geçici; hoca kaydıyla değiştirilebilir)"
+          git push

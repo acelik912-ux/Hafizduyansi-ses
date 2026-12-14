@@ -1,0 +1,38 @@
+"""Elif-Ba seslerini Türkçe erkek sesiyle (Piper/Fahrettin, sherpa-onnx) üretir: araclar/elifba_tts.tsv -> ses/elifba/<id>.mp3.
+Aynı adlı dosya varsa (örn. hocanın kaydı) ÜZERİNE YAZILMAZ."""
+import os, subprocess, sys, wave
+import numpy as np
+import sherpa_onnx
+
+D = sys.argv[1]
+cfg = sherpa_onnx.OfflineTtsConfig(
+    model=sherpa_onnx.OfflineTtsModelConfig(
+        vits=sherpa_onnx.OfflineTtsVitsModelConfig(
+            model=[os.path.join(D, f) for f in os.listdir(D) if f.endswith('.onnx')][0],
+            tokens=os.path.join(D, 'tokens.txt'),
+            data_dir=os.path.join(D, 'espeak-ng-data'),
+        ),
+        num_threads=2,
+    )
+)
+tts = sherpa_onnx.OfflineTts(cfg)
+os.makedirs('ses/elifba', exist_ok=True)
+hiz = float(os.environ.get('HIZ', '0.85'))
+n = 0
+for satir in open('araclar/elifba_tts.tsv', encoding='utf-8'):
+    id_, metin = satir.rstrip('\n').split('\t')
+    hedef = f'ses/elifba/{id_}.mp3'
+    if os.path.exists(hedef):
+        continue
+    a = tts.generate(metin + '.', sid=0, speed=hiz)
+    x = np.array(a.samples, dtype=np.float32)
+    # başa/sona kısa sessizlik
+    x = np.concatenate([np.zeros(int(0.08 * a.sample_rate), np.float32), x, np.zeros(int(0.15 * a.sample_rate), np.float32)])
+    pcm = (np.clip(x, -1, 1) * 32767).astype(np.int16)
+    wav = f'/tmp/{id_}.wav'
+    with wave.open(wav, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(a.sample_rate); w.writeframes(pcm.tobytes())
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-ac', '1', '-b:a', '48k', hedef], check=True)
+    os.remove(wav)
+    n += 1
+print('üretilen:', n)
