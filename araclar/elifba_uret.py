@@ -22,6 +22,7 @@ def ana():
     os.makedirs('ses/elifba', exist_ok=True)
     hiz = float(os.environ.get('HIZ', '0.85'))
     n = 0
+    print('::notice::model dizini: ' + ', '.join(sorted(os.listdir(D))) + ' | tts.sr=' + str(tts.sample_rate))
     for satir in open('araclar/elifba_tts.tsv', encoding='utf-8'):
         id_, metin = satir.rstrip('\n').split('\t')
         hedef = f'ses/elifba/{id_}.mp3'
@@ -30,6 +31,10 @@ def ana():
         a = tts.generate(metin + '.', sid=0, speed=hiz)
         sr = int(getattr(a, 'sample_rate', 0) or tts.sample_rate or 22050)
         x = np.array(a.samples, dtype=np.float32)
+        if n == 0:
+            print(f'::notice::ilk ses: metin={metin!r} ornek={len(x)} sr={sr} genlik={float(abs(x).max()) if len(x) else 0}')
+        if len(x) < 2000:
+            raise RuntimeError(f'bos ses: {id_} {metin!r} ornek={len(x)}')
         # başa/sona kısa sessizlik
         x = np.concatenate([np.zeros(int(0.08 * sr), np.float32), x, np.zeros(int(0.15 * sr), np.float32)])
         pcm = (np.clip(x, -1, 1) * 32767).astype(np.int16)
